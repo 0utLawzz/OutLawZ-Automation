@@ -1,0 +1,6 @@
+{
+  "name": "OutLawZ Automation",
+  "description": "OutLawZ Automation helps businesses simplify operations through web solutions, workflow automation, and AI-powered technology.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
