@@ -1,0 +1,393 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized OutLawZ Automation administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "editor"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global OutLawZ brand identity, contact channels, SEO defaults, and social configuration.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "maxLength": 80 },
+        "fullBrandName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 120 },
+        "motto": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "whatsappNumber": { "type": "string", "maxLength": 32 },
+        "whatsappDisplay": { "type": "string", "maxLength": 40 },
+        "whatsappDefaultMessage": { "type": "string", "maxLength": 400 },
+        "responseTime": { "type": "string", "maxLength": 80 },
+        "githubUsername": { "type": "string", "maxLength": 80 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "bannerUrl": { "type": "string", "maxLength": 500 },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "ogImageUrl": { "type": "string", "maxLength": 500 },
+        "socials": { "type": "array" },
+        "soundEffectsEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "fullBrandName",
+        "tagline",
+        "motto",
+        "email",
+        "whatsappNumber",
+        "whatsappDisplay",
+        "seoTitle",
+        "seoDescription",
+        "updatedAt"
+      ]
+    },
+    "NavigationItem": {
+      "title": "NavigationItem",
+      "description": "Header or footer navigation link managed via CMS.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "maxLength": 60 },
+        "href": { "type": "string", "maxLength": 250 },
+        "location": { "type": "string", "enum": ["header", "footer"] },
+        "order": { "type": "number" },
+        "visible": { "type": "boolean" },
+        "openInNewTab": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "href", "location", "order", "visible", "openInNewTab", "updatedAt"]
+    },
+    "GlobalBlock": {
+      "title": "GlobalBlock",
+      "description": "Reusable global section block such as CTA banner, footer note, or announcement bar.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "enum": ["navbar", "footer", "cta"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "enabled": { "type": "boolean" },
+        "headline": { "type": "string", "maxLength": 200 },
+        "subtext": { "type": "string", "maxLength": 500 },
+        "primaryLabel": { "type": "string", "maxLength": 60 },
+        "primaryHref": { "type": "string", "maxLength": 200 },
+        "secondaryLabel": { "type": "string", "maxLength": 60 },
+        "secondaryHref": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "title", "enabled", "headline", "subtext", "updatedAt"]
+    },
+    "Page": {
+      "title": "Page",
+      "description": "CMS page metadata with draft/published state, slug, visibility, and SEO fields.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "navLabel": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "visibility": { "type": "string", "enum": ["public", "unlisted", "hidden"] },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "ogImageUrl": { "type": "string", "maxLength": 500 },
+        "isSystemPage": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "title",
+        "navLabel",
+        "status",
+        "visibility",
+        "seoTitle",
+        "seoDescription",
+        "isSystemPage",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PageBlock": {
+      "title": "PageBlock",
+      "description": "Reusable visual page builder block belonging to a CMS page.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "hero",
+            "text_image",
+            "services_grid",
+            "portfolio_grid",
+            "project_showcase",
+            "statistics",
+            "process_steps",
+            "testimonials",
+            "cta",
+            "contact",
+            "custom_embed"
+          ]
+        },
+        "order": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "title": { "type": "string", "maxLength": 160 },
+        "background": { "type": "string", "enum": ["obsidian", "charcoal", "burgundy", "offwhite"] },
+        "layout": { "type": "string", "maxLength": 60 },
+        "content": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "order", "enabled", "title", "background", "layout", "content", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Image asset metadata stored in the OutLawZ Media Library.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "filename": { "type": "string", "maxLength": 200 },
+        "altText": { "type": "string", "maxLength": 300 },
+        "url": { "type": "string", "maxLength": 500 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "number" },
+        "folder": { "type": "string", "maxLength": 80 },
+        "source": { "type": "string", "enum": ["upload", "brand", "external"] },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "filename", "altText", "url", "mimeType", "sizeBytes", "folder", "source", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project or GitHub-synced repository with optional manual overrides.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "slug": { "type": "string", "maxLength": 120 },
+        "source": { "type": "string", "enum": ["github", "custom"] },
+        "githubRepoName": { "type": "string", "maxLength": 160 },
+        "githubFullName": { "type": "string", "maxLength": 200 },
+        "githubUrl": { "type": "string", "maxLength": 400 },
+        "liveUrl": { "type": "string", "maxLength": 400 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "customDescription": { "type": "string", "maxLength": 1200 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "maxLength": 80 },
+        "language": { "type": "string", "maxLength": 60 },
+        "stars": { "type": "number" },
+        "forks": { "type": "number" },
+        "latestCommitMessage": { "type": "string", "maxLength": 300 },
+        "latestCommitSha": { "type": "string", "maxLength": 64 },
+        "latestCommitDate": { "type": "string", "maxLength": 64 },
+        "metric": { "type": "string", "maxLength": 200 },
+        "beforeState": { "type": "string", "maxLength": 600 },
+        "afterState": { "type": "string", "maxLength": 600 },
+        "deliverables": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "lastSyncedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "slug",
+        "source",
+        "description",
+        "category",
+        "featured",
+        "published",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectIntegration": {
+      "title": "ProjectIntegration",
+      "description": "Server-side external API or webhook endpoint configuration (references env var names only, never raw secrets).",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "provider": { "type": "string", "maxLength": 80 },
+        "endpointUrl": { "type": "string", "maxLength": 400 },
+        "authHeaderType": { "type": "string", "enum": ["none", "bearer_env", "api_key_env"] },
+        "envKeyName": { "type": "string", "maxLength": 80 },
+        "webhookEnabled": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "error", "paused"] },
+        "lastCheckedAt": { "type": "string", "maxLength": 64 },
+        "lastResponseCode": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "name", "provider", "endpointUrl", "authHeaderType", "webhookEnabled", "status", "createdAt", "updatedAt"]
+    },
+    "GithubSyncLog": {
+      "title": "GithubSyncLog",
+      "description": "Audit log of GitHub REST API synchronization checks and non-secret error summaries.",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["connected", "error", "disconnected"] },
+        "reposFetched": { "type": "number" },
+        "message": { "type": "string", "maxLength": 500 },
+        "checkedBy": { "type": "string", "maxLength": 128 },
+        "checkedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "status", "reposFetched", "message", "checkedBy", "checkedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Client project inquiry and CRM lead record.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "company": { "type": "string", "maxLength": 120 },
+        "serviceCategory": { "type": "string", "maxLength": 100 },
+        "requestType": { "type": "string", "enum": ["new_project", "remix_improvement"] },
+        "relatedProjectId": { "type": "string", "maxLength": 128 },
+        "relatedProjectTitle": { "type": "string", "maxLength": 160 },
+        "referenceUrl": { "type": "string", "maxLength": 400 },
+        "budget": { "type": "string", "maxLength": 80 },
+        "timeline": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "attachmentUrl": { "type": "string", "maxLength": 500 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Reviewing", "Contacted", "Quoted", "In Progress", "Completed", "Rejected"]
+        },
+        "assignedTo": { "type": "string", "maxLength": 120 },
+        "quotationAmount": { "type": "string", "maxLength": 80 },
+        "quotationSummary": { "type": "string", "maxLength": 1000 },
+        "followUpDate": { "type": "string", "maxLength": 40 },
+        "emailNotificationSent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "phone",
+        "serviceCategory",
+        "requestType",
+        "budget",
+        "timeline",
+        "description",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InquiryNote": {
+      "title": "InquiryNote",
+      "description": "Internal CRM note, quote log, or client contact history entry.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorEmail": { "type": "string", "maxLength": 200 },
+        "type": { "type": "string", "enum": ["note", "contact_history", "quote"] },
+        "body": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorEmail", "type", "body", "createdAt"]
+    },
+    "InquiryFollowup": {
+      "title": "InquiryFollowup",
+      "description": "Scheduled CRM follow-up reminder.",
+      "type": "object",
+      "properties": {
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "note": { "type": "string", "maxLength": 400 },
+        "completed": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dueDate", "note", "completed", "createdBy", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable administrative audit trail record.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetType", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator role assignments."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global site configuration document."
+    },
+    "/navigationItems/{itemId}": {
+      "schema": { "$ref": "#/entities/NavigationItem" },
+      "description": "CMS-managed header and footer links."
+    },
+    "/globalBlocks/{blockId}": {
+      "schema": { "$ref": "#/entities/GlobalBlock" },
+      "description": "Reusable global CTA, navbar, and footer blocks."
+    },
+    "/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/Page" },
+      "description": "CMS pages with draft/published workflow and SEO metadata."
+    },
+    "/pages/{pageId}/blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/PageBlock" },
+      "description": "Ordered visual page builder blocks belonging to a page."
+    },
+    "/mediaAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Media library asset records."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio projects and GitHub repository showcases."
+    },
+    "/projectIntegrations/{integrationId}": {
+      "schema": { "$ref": "#/entities/ProjectIntegration" },
+      "description": "Admin-managed external API and webhook endpoints."
+    },
+    "/githubSyncLogs/{logId}": {
+      "schema": { "$ref": "#/entities/GithubSyncLog" },
+      "description": "Non-secret GitHub sync status and error logs."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Client project inquiries and CRM pipeline records."
+    },
+    "/inquiries/{inquiryId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/InquiryNote" },
+      "description": "Admin-only internal notes and contact history for an inquiry."
+    },
+    "/inquiries/{inquiryId}/followups/{followupId}": {
+      "schema": { "$ref": "#/entities/InquiryFollowup" },
+      "description": "Admin-only scheduled follow-up reminders for an inquiry."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable audit logs for administrative operations."
+    }
+  }
+}

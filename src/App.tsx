@@ -1,47 +1,24 @@
-import { useState } from 'react';
-import { About } from './components/About';
-import { Contact } from './components/Contact';
-import { Footer } from './components/Footer';
-import { Hero } from './components/Hero';
-import { Navbar } from './components/Navbar';
-import { Portfolio } from './components/Portfolio';
-import { Process } from './components/Process';
-import { Services } from './components/Services';
-import { SERVICES_LIST } from './data/siteContent';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { AdminConsole } from './components/admin/AdminConsole';
+import { PublicPageView } from './components/public/PublicPageView';
 
 export default function App() {
-  const [preselectedService, setPreselectedService] = useState<string>(SERVICES_LIST[0].title);
-  const [preselectedNote, setPreselectedNote] = useState<string>('');
-
-  const scrollToContact = () => {
-    const contactEl = document.getElementById('contact');
-    if (contactEl) {
-      contactEl.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleSelectService = (serviceTitle: string) => {
-    setPreselectedService(serviceTitle);
-    scrollToContact();
-  };
-
-  const handleRequestSimilar = (projectTitle: string) => {
-    setPreselectedNote(`I am interested in building a solution similar to "${projectTitle}".`);
-    scrollToContact();
-  };
-
   return (
-    <div className="min-h-screen bg-[#0B0A0B] text-[#F3F0EA]">
-      <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Services onSelectService={handleSelectService} />
-        <Portfolio onRequestSimilar={handleRequestSimilar} />
-        <Process />
-        <Contact preselectedService={preselectedService} preselectedNote={preselectedNote} />
-      </main>
-      <Footer />
-    </div>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<PublicPageView explicitSlug="home" />} />
+          <Route path="/about" element={<PublicPageView explicitSlug="about" />} />
+          <Route path="/services" element={<PublicPageView explicitSlug="services" />} />
+          <Route path="/portfolio" element={<PublicPageView explicitSlug="portfolio" />} />
+          <Route path="/process" element={<PublicPageView explicitSlug="process" />} />
+          <Route path="/contact" element={<PublicPageView explicitSlug="contact" />} />
+          <Route path="/p/:slug" element={<PublicPageView />} />
+          <Route path="/admin/*" element={<AdminConsole />} />
+          <Route path="*" element={<PublicPageView />} />
+        </Routes>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }

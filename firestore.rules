@@ -1,0 +1,685 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'net2outlawzz@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isValidNonEmptyString(data.email, 200) &&
+        isValidNonEmptyString(data.displayName, 120) &&
+        data.role in ['admin', 'editor'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+        'brandName',
+        'fullBrandName',
+        'tagline',
+        'motto',
+        'email',
+        'whatsappNumber',
+        'whatsappDisplay',
+        'whatsappDefaultMessage',
+        'responseTime',
+        'githubUsername',
+        'logoUrl',
+        'bannerUrl',
+        'seoTitle',
+        'seoDescription',
+        'ogImageUrl',
+        'socials',
+        'soundEffectsEnabled',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'brandName',
+        'fullBrandName',
+        'tagline',
+        'motto',
+        'email',
+        'whatsappNumber',
+        'whatsappDisplay',
+        'whatsappDefaultMessage',
+        'responseTime',
+        'githubUsername',
+        'logoUrl',
+        'bannerUrl',
+        'seoTitle',
+        'seoDescription',
+        'ogImageUrl',
+        'socials',
+        'soundEffectsEnabled',
+        'updatedAt'
+      ]) &&
+      isValidNonEmptyString(data.brandName, 80) &&
+      isValidNonEmptyString(data.fullBrandName, 120) &&
+      isValidNonEmptyString(data.tagline, 120) &&
+      isValidNonEmptyString(data.motto, 80) &&
+      isValidNonEmptyString(data.email, 200) &&
+      isValidNonEmptyString(data.whatsappNumber, 32) &&
+      isValidNonEmptyString(data.whatsappDisplay, 40) &&
+      isValidOptionalString(data.whatsappDefaultMessage, 400) &&
+      isValidOptionalString(data.responseTime, 80) &&
+      isValidOptionalString(data.githubUsername, 80) &&
+      isValidOptionalString(data.logoUrl, 500) &&
+      isValidOptionalString(data.bannerUrl, 500) &&
+      isValidNonEmptyString(data.seoTitle, 120) &&
+      isValidNonEmptyString(data.seoDescription, 320) &&
+      isValidOptionalString(data.ogImageUrl, 500) &&
+      data.socials is list &&
+      data.socials.size() <= 10 &&
+      (data.socials.size() == 0 || data.socials[0] is map) &&
+      data.soundEffectsEnabled is bool &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidNavItem(data) {
+      return data.keys().hasAll(['label', 'href', 'location', 'order', 'visible', 'openInNewTab', 'updatedAt']) &&
+        data.keys().hasOnly(['label', 'href', 'location', 'order', 'visible', 'openInNewTab', 'updatedAt']) &&
+        isValidNonEmptyString(data.label, 60) &&
+        isValidNonEmptyString(data.href, 250) &&
+        data.location in ['header', 'footer'] &&
+        data.order is number &&
+        data.visible is bool &&
+        data.openInNewTab is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGlobalBlock(data) {
+      return data.keys().hasAll([
+        'key',
+        'title',
+        'enabled',
+        'headline',
+        'subtext',
+        'primaryLabel',
+        'primaryHref',
+        'secondaryLabel',
+        'secondaryHref',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'key',
+        'title',
+        'enabled',
+        'headline',
+        'subtext',
+        'primaryLabel',
+        'primaryHref',
+        'secondaryLabel',
+        'secondaryHref',
+        'updatedAt'
+      ]) &&
+      data.key in ['navbar', 'footer', 'cta'] &&
+      isValidNonEmptyString(data.title, 120) &&
+      data.enabled is bool &&
+      isValidOptionalString(data.headline, 200) &&
+      isValidOptionalString(data.subtext, 500) &&
+      isValidOptionalString(data.primaryLabel, 60) &&
+      isValidOptionalString(data.primaryHref, 200) &&
+      isValidOptionalString(data.secondaryLabel, 60) &&
+      isValidOptionalString(data.secondaryHref, 200) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPage(data) {
+      return data.keys().hasAll([
+        'slug',
+        'title',
+        'navLabel',
+        'status',
+        'visibility',
+        'seoTitle',
+        'seoDescription',
+        'ogImageUrl',
+        'isSystemPage',
+        'sortOrder',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'slug',
+        'title',
+        'navLabel',
+        'status',
+        'visibility',
+        'seoTitle',
+        'seoDescription',
+        'ogImageUrl',
+        'isSystemPage',
+        'sortOrder',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.slug is string &&
+      data.slug.size() >= 1 &&
+      data.slug.size() <= 100 &&
+      data.slug.matches('^[a-z0-9\\-]+$') &&
+      isValidNonEmptyString(data.title, 140) &&
+      isValidNonEmptyString(data.navLabel, 60) &&
+      data.status in ['draft', 'published'] &&
+      data.visibility in ['public', 'unlisted', 'hidden'] &&
+      isValidNonEmptyString(data.seoTitle, 120) &&
+      isValidNonEmptyString(data.seoDescription, 320) &&
+      isValidOptionalString(data.ogImageUrl, 500) &&
+      data.isSystemPage is bool &&
+      data.sortOrder is number &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPageBlock(data) {
+      return data.keys().hasAll(['type', 'order', 'enabled', 'title', 'background', 'layout', 'content', 'updatedAt']) &&
+        data.keys().hasOnly(['type', 'order', 'enabled', 'title', 'background', 'layout', 'content', 'updatedAt']) &&
+        data.type in [
+          'hero',
+          'text_image',
+          'services_grid',
+          'portfolio_grid',
+          'project_showcase',
+          'statistics',
+          'process_steps',
+          'testimonials',
+          'cta',
+          'contact',
+          'custom_embed'
+        ] &&
+        data.order is number &&
+        data.enabled is bool &&
+        isValidNonEmptyString(data.title, 160) &&
+        data.background in ['obsidian', 'charcoal', 'burgundy', 'offwhite'] &&
+        isValidNonEmptyString(data.layout, 60) &&
+        data.content is map &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll([
+        'title',
+        'filename',
+        'altText',
+        'url',
+        'mimeType',
+        'sizeBytes',
+        'folder',
+        'source',
+        'uploadedBy',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title',
+        'filename',
+        'altText',
+        'url',
+        'mimeType',
+        'sizeBytes',
+        'folder',
+        'source',
+        'uploadedBy',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidNonEmptyString(data.title, 160) &&
+      isValidNonEmptyString(data.filename, 200) &&
+      isValidOptionalString(data.altText, 300) &&
+      isValidNonEmptyString(data.url, 500) &&
+      isValidNonEmptyString(data.mimeType, 80) &&
+      data.sizeBytes is number &&
+      data.sizeBytes >= 0 &&
+      isValidNonEmptyString(data.folder, 80) &&
+      data.source in ['upload', 'brand', 'external'] &&
+      isValidNonEmptyString(data.uploadedBy, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'title',
+        'slug',
+        'source',
+        'githubRepoName',
+        'githubFullName',
+        'githubUrl',
+        'liveUrl',
+        'description',
+        'customDescription',
+        'imageUrl',
+        'category',
+        'language',
+        'stars',
+        'forks',
+        'latestCommitMessage',
+        'latestCommitSha',
+        'latestCommitDate',
+        'metric',
+        'beforeState',
+        'afterState',
+        'deliverables',
+        'featured',
+        'published',
+        'sortOrder',
+        'lastSyncedAt',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title',
+        'slug',
+        'source',
+        'githubRepoName',
+        'githubFullName',
+        'githubUrl',
+        'liveUrl',
+        'description',
+        'customDescription',
+        'imageUrl',
+        'category',
+        'language',
+        'stars',
+        'forks',
+        'latestCommitMessage',
+        'latestCommitSha',
+        'latestCommitDate',
+        'metric',
+        'beforeState',
+        'afterState',
+        'deliverables',
+        'featured',
+        'published',
+        'sortOrder',
+        'lastSyncedAt',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidNonEmptyString(data.title, 160) &&
+      isValidNonEmptyString(data.slug, 120) &&
+      data.source in ['github', 'custom'] &&
+      isValidOptionalString(data.githubRepoName, 160) &&
+      isValidOptionalString(data.githubFullName, 200) &&
+      isValidOptionalString(data.githubUrl, 400) &&
+      isValidOptionalString(data.liveUrl, 400) &&
+      isValidOptionalString(data.description, 1200) &&
+      isValidOptionalString(data.customDescription, 1200) &&
+      isValidOptionalString(data.imageUrl, 500) &&
+      isValidNonEmptyString(data.category, 80) &&
+      isValidOptionalString(data.language, 60) &&
+      data.stars is number &&
+      data.forks is number &&
+      isValidOptionalString(data.latestCommitMessage, 300) &&
+      isValidOptionalString(data.latestCommitSha, 64) &&
+      isValidOptionalString(data.latestCommitDate, 64) &&
+      isValidOptionalString(data.metric, 200) &&
+      isValidOptionalString(data.beforeState, 600) &&
+      isValidOptionalString(data.afterState, 600) &&
+      data.deliverables is list &&
+      data.deliverables.size() <= 12 &&
+      (data.deliverables.size() == 0 || data.deliverables[0] is string) &&
+      data.featured is bool &&
+      data.published is bool &&
+      data.sortOrder is number &&
+      isValidOptionalString(data.lastSyncedAt, 64) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProjectIntegration(data) {
+      return data.keys().hasAll([
+        'projectId',
+        'name',
+        'provider',
+        'endpointUrl',
+        'authHeaderType',
+        'envKeyName',
+        'webhookEnabled',
+        'status',
+        'lastCheckedAt',
+        'lastResponseCode',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'projectId',
+        'name',
+        'provider',
+        'endpointUrl',
+        'authHeaderType',
+        'envKeyName',
+        'webhookEnabled',
+        'status',
+        'lastCheckedAt',
+        'lastResponseCode',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.projectId) &&
+      isValidNonEmptyString(data.name, 120) &&
+      isValidNonEmptyString(data.provider, 80) &&
+      isValidNonEmptyString(data.endpointUrl, 400) &&
+      data.authHeaderType in ['none', 'bearer_env', 'api_key_env'] &&
+      isValidOptionalString(data.envKeyName, 80) &&
+      data.webhookEnabled is bool &&
+      data.status in ['active', 'error', 'paused'] &&
+      isValidOptionalString(data.lastCheckedAt, 64) &&
+      data.lastResponseCode is number &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidGithubSyncLog(data) {
+      return data.keys().hasAll(['username', 'status', 'reposFetched', 'message', 'checkedBy', 'checkedAt']) &&
+        data.keys().hasOnly(['username', 'status', 'reposFetched', 'message', 'checkedBy', 'checkedAt']) &&
+        isValidNonEmptyString(data.username, 80) &&
+        data.status in ['connected', 'error', 'disconnected'] &&
+        data.reposFetched is number &&
+        isValidOptionalString(data.message, 500) &&
+        isValidNonEmptyString(data.checkedBy, 128) &&
+        data.checkedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'fullName',
+        'email',
+        'phone',
+        'company',
+        'serviceCategory',
+        'requestType',
+        'relatedProjectId',
+        'relatedProjectTitle',
+        'referenceUrl',
+        'budget',
+        'timeline',
+        'description',
+        'attachmentUrl',
+        'attachmentName',
+        'status',
+        'assignedTo',
+        'quotationAmount',
+        'quotationSummary',
+        'followUpDate',
+        'emailNotificationSent',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'fullName',
+        'email',
+        'phone',
+        'company',
+        'serviceCategory',
+        'requestType',
+        'relatedProjectId',
+        'relatedProjectTitle',
+        'referenceUrl',
+        'budget',
+        'timeline',
+        'description',
+        'attachmentUrl',
+        'attachmentName',
+        'status',
+        'assignedTo',
+        'quotationAmount',
+        'quotationSummary',
+        'followUpDate',
+        'emailNotificationSent',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidNonEmptyString(data.fullName, 120) &&
+      isValidNonEmptyString(data.email, 200) &&
+      isValidNonEmptyString(data.phone, 40) &&
+      isValidOptionalString(data.company, 120) &&
+      isValidNonEmptyString(data.serviceCategory, 100) &&
+      data.requestType in ['new_project', 'remix_improvement'] &&
+      isValidOptionalString(data.relatedProjectId, 128) &&
+      isValidOptionalString(data.relatedProjectTitle, 160) &&
+      isValidOptionalString(data.referenceUrl, 400) &&
+      isValidNonEmptyString(data.budget, 80) &&
+      isValidNonEmptyString(data.timeline, 80) &&
+      isValidNonEmptyString(data.description, 4000) &&
+      isValidOptionalString(data.attachmentUrl, 500) &&
+      isValidOptionalString(data.attachmentName, 200) &&
+      data.status in ['New', 'Reviewing', 'Contacted', 'Quoted', 'In Progress', 'Completed', 'Rejected'] &&
+      isValidOptionalString(data.assignedTo, 120) &&
+      isValidOptionalString(data.quotationAmount, 80) &&
+      isValidOptionalString(data.quotationSummary, 1000) &&
+      isValidOptionalString(data.followUpDate, 40) &&
+      data.emailNotificationSent is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInquiryNote(data) {
+      return data.keys().hasAll(['authorUid', 'authorEmail', 'type', 'body', 'createdAt']) &&
+        data.keys().hasOnly(['authorUid', 'authorEmail', 'type', 'body', 'createdAt']) &&
+        isValidId(data.authorUid) &&
+        isValidNonEmptyString(data.authorEmail, 200) &&
+        data.type in ['note', 'contact_history', 'quote'] &&
+        isValidNonEmptyString(data.body, 2000) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidInquiryFollowup(data) {
+      return data.keys().hasAll(['dueDate', 'note', 'completed', 'createdBy', 'createdAt']) &&
+        data.keys().hasOnly(['dueDate', 'note', 'completed', 'createdBy', 'createdAt']) &&
+        isValidNonEmptyString(data.dueDate, 40) &&
+        isValidNonEmptyString(data.note, 400) &&
+        data.completed is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt']) &&
+        data.keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt']) &&
+        isValidId(data.actorUid) &&
+        isValidNonEmptyString(data.actorEmail, 200) &&
+        isValidNonEmptyString(data.action, 80) &&
+        isValidNonEmptyString(data.targetType, 60) &&
+        isValidNonEmptyString(data.targetId, 128) &&
+        isValidNonEmptyString(data.summary, 300) &&
+        data.createdAt is timestamp;
+    }
+
+    // Connection health check document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Admin registry
+    match /admins/{adminUid} {
+      allow get: if isAdmin() && isValidId(adminUid);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(adminUid) && isValidAdminUser(incoming()) && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
+    }
+
+    // Global Site Settings
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidSiteSettings(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Navigation Items
+    match /navigationItems/{itemId} {
+      allow get: if isValidId(itemId) && (existing().visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(itemId) && isValidNavItem(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // Reusable Global Blocks
+    match /globalBlocks/{blockId} {
+      allow get: if isValidId(blockId) && (existing().enabled == true || isAdmin());
+      allow list: if resource.data.enabled == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(blockId) && isValidGlobalBlock(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(blockId);
+    }
+
+    // CMS Pages & Visual Page Blocks
+    match /pages/{pageId} {
+      allow get: if isValidId(pageId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin() && isValidId(pageId) && isValidPage(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(pageId) && isValidPage(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(pageId) && existing().isSystemPage == false;
+
+      match /blocks/{blockId} {
+        allow get: if isValidId(pageId) && isValidId(blockId) && (
+          isAdmin() ||
+          (existing().enabled == true && get(/databases/$(database)/documents/pages/$(pageId)).data.status == 'published')
+        );
+        allow list: if isAdmin() || (
+          resource.data.enabled == true && get(/databases/$(database)/documents/pages/$(pageId)).data.status == 'published'
+        );
+        allow create, update: if isAdmin() && isValidId(pageId) && isValidId(blockId) &&
+          exists(/databases/$(database)/documents/pages/$(pageId)) &&
+          isValidPageBlock(incoming()) &&
+          incoming().updatedAt == request.time;
+        allow delete: if isAdmin() && isValidId(pageId) && isValidId(blockId);
+      }
+    }
+
+    // Media Library (Admin managed; public site reads embedded asset URLs from CMS docs)
+    match /mediaAssets/{assetId} {
+      allow get: if isAdmin() && isValidId(assetId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(assetId) && isValidMediaAsset(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(assetId) && isValidMediaAsset(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(assetId);
+    }
+
+    // Portfolio & GitHub Projects
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(projectId) && isValidProject(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(projectId) && isValidProject(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    // Project External API Integrations (Non-secret config metadata)
+    match /projectIntegrations/{integrationId} {
+      allow get: if isAdmin() && isValidId(integrationId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(integrationId) && isValidProjectIntegration(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(integrationId) && isValidProjectIntegration(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(integrationId);
+    }
+
+    // GitHub Sync Status & Error Logs
+    match /githubSyncLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidGithubSyncLog(incoming()) && incoming().checkedAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Client Inquiries & CRM
+    match /inquiries/{inquiryId} {
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().status == 'New' &&
+        incoming().assignedTo == '' &&
+        incoming().quotationAmount == '' &&
+        incoming().quotationSummary == '' &&
+        incoming().followUpDate == '' &&
+        incoming().emailNotificationSent == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(inquiryId);
+
+      match /notes/{noteId} {
+        allow get: if isAdmin() && isValidId(inquiryId) && isValidId(noteId);
+        allow list: if isAdmin();
+        allow create: if isAdmin() && isValidId(inquiryId) && isValidId(noteId) &&
+          exists(/databases/$(database)/documents/inquiries/$(inquiryId)) &&
+          isValidInquiryNote(incoming()) &&
+          incoming().authorUid == request.auth.uid &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(inquiryId) && isValidId(noteId);
+      }
+
+      match /followups/{followupId} {
+        allow get: if isAdmin() && isValidId(inquiryId) && isValidId(followupId);
+        allow list: if isAdmin();
+        allow create: if isAdmin() && isValidId(inquiryId) && isValidId(followupId) &&
+          exists(/databases/$(database)/documents/inquiries/$(inquiryId)) &&
+          isValidInquiryFollowup(incoming()) &&
+          incoming().createdBy == request.auth.uid &&
+          incoming().createdAt == request.time;
+        allow update: if isAdmin() && isValidId(inquiryId) && isValidId(followupId) &&
+          isValidInquiryFollowup(incoming()) &&
+          incoming().createdBy == existing().createdBy &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'dueDate', 'note']);
+        allow delete: if isAdmin() && isValidId(inquiryId) && isValidId(followupId);
+      }
+    }
+
+    // Immutable Admin Audit Trail
+    match /activityLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidActivityLog(incoming()) && incoming().actorUid == request.auth.uid && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}
