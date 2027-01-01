@@ -1,0 +1,62 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/router.ts": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/router?__outlawz_route=/api/:path*"
+    },
+    {
+      "source": "/uploads/:filename",
+      "destination": "/api/router?__outlawz_route=/uploads/:filename"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/router?__outlawz_route=/robots.txt"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/router?__outlawz_route=/sitemap.xml"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/services",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/process",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/p/:slug",
+      "destination": "/index.html"
+    }
+  ]
+}
