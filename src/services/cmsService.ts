@@ -20,6 +20,12 @@ import {
   DEFAULT_NAV_ITEMS,
   DEFAULT_PROJECTS,
   DEFAULT_SITE_SETTINGS,
+  ILLUST_AI_CORE,
+  ILLUST_PROCESS_BLUEPRINT,
+  ILLUST_PROCESS_BUILD,
+  ILLUST_PROCESS_DISCOVERY,
+  ILLUST_PROCESS_LAUNCH,
+  ILLUST_RELIABLE_GEARS,
 } from '../data/cmsDefaults';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import type {
@@ -424,6 +430,157 @@ export async function seedDefaultCmsContent(actorUid: string, actorEmail: string
     );
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, 'seedDefaultCmsContent');
+  }
+}
+
+export async function refreshDefaultArtwork(
+  actorUid: string,
+  actorEmail: string,
+): Promise<{ updatedItems: number }> {
+  try {
+    const batch = writeBatch(db);
+    let updatedItems = 0;
+
+    // 1. Sync default media library entries (preserves custom user uploads and existing createdAt)
+    for (const asset of DEFAULT_MEDIA_ASSETS) {
+      const ref = doc(db, 'mediaAssets', asset.id);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        batch.update(ref, {
+          title: asset.title,
+          filename: asset.filename,
+          altText: asset.altText,
+          url: asset.url,
+          mimeType: asset.mimeType,
+          sizeBytes: asset.sizeBytes,
+          folder: asset.folder,
+          source: asset.source,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        batch.set(ref, {
+          title: asset.title,
+          filename: asset.filename,
+          altText: asset.altText,
+          url: asset.url,
+          mimeType: asset.mimeType,
+          sizeBytes: asset.sizeBytes,
+          folder: asset.folder,
+          source: asset.source,
+          uploadedBy: actorUid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      updatedItems += 1;
+    }
+
+    // 2. Update default seeded project artwork without overwriting custom copy or deleting projects
+    for (const proj of DEFAULT_PROJECTS) {
+      const ref = doc(db, 'projects', proj.id);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        batch.update(ref, {
+          imageUrl: proj.imageUrl,
+          updatedAt: serverTimestamp(),
+        });
+        updatedItems += 1;
+      }
+    }
+
+    // 3. Update hero/about single-image blocks without overwriting edited headlines/CTAs
+    const blockImageTargets: Array<{
+      pageId: string;
+      blockId: string;
+      imageUrl: string;
+      imageAlt: string;
+    }> = [
+      {
+        pageId: 'home',
+        blockId: 'home-hero',
+        imageUrl: ILLUST_AI_CORE,
+        imageAlt: 'Metallic gold hexagonal AI core connected to live workflow automation windows',
+      },
+      {
+        pageId: 'home',
+        blockId: 'home-about-preview',
+        imageUrl: ILLUST_RELIABLE_GEARS,
+        imageAlt: 'Interlocking metallic gold gears representing reliable digital workflow automation',
+      },
+      {
+        pageId: 'about',
+        blockId: 'about-main',
+        imageUrl: ILLUST_RELIABLE_GEARS,
+        imageAlt: 'Interlocking metallic gold gears symbolizing dependable digital automation',
+      },
+    ];
+
+    for (const target of blockImageTargets) {
+      const ref = doc(db, 'pages', target.pageId, 'blocks', target.blockId);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        const existingContent = (snap.data().content as Record<string, unknown>) || {};
+        batch.update(ref, {
+          content: {
+            ...existingContent,
+            imageUrl: target.imageUrl,
+            imageAlt: target.imageAlt,
+          },
+          updatedAt: serverTimestamp(),
+        });
+        updatedItems += 1;
+      }
+    }
+
+    // 4. Attach process step icons on seeded process blocks
+    const iconByStepNumber: Record<string, string> = {
+      '01': ILLUST_PROCESS_DISCOVERY,
+      '02': ILLUST_PROCESS_BLUEPRINT,
+      '03': ILLUST_PROCESS_BUILD,
+      '04': ILLUST_PROCESS_LAUNCH,
+    };
+
+    for (const target of [
+      { pageId: 'home', blockId: 'home-process' },
+      { pageId: 'process', blockId: 'process-main' },
+    ]) {
+      const ref = doc(db, 'pages', target.pageId, 'blocks', target.blockId);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        const existingContent = (snap.data().content as Record<string, unknown>) || {};
+        const steps = Array.isArray(existingContent.steps)
+          ? (existingContent.steps as Array<Record<string, unknown>>)
+          : [];
+        if (steps.length > 0) {
+          const updatedSteps = steps.map((step) => {
+            const num = typeof step.number === 'string' ? step.number : '';
+            const icon = iconByStepNumber[num];
+            return icon ? { ...step, imageUrl: icon } : step;
+          });
+          batch.update(ref, {
+            content: {
+              ...existingContent,
+              steps: updatedSteps,
+            },
+            updatedAt: serverTimestamp(),
+          });
+          updatedItems += 1;
+        }
+      }
+    }
+
+    await batch.commit();
+    await logAdminAction(
+      actorUid,
+      actorEmail,
+      'refresh_artwork',
+      'media',
+      'brand_illustrations',
+      `Applied updated OutLawZ obsidian-and-gold illustrations across ${updatedItems} records.`,
+    );
+    return { updatedItems };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'refreshDefaultArtwork');
   }
 }
 

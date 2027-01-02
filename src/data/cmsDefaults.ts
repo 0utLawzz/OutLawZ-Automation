@@ -16,6 +16,28 @@ export const BRAND_TECH_BANNER_URL =
 export const BRAND_HERO_BANNER_URL =
   '/assets/aistudio/OutLawZ_Automation__Intelligent_Digital_Solutions_c89e3352.png';
 
+// Custom obsidian-and-gold domain illustrations
+export const ILLUST_RELIABLE_GEARS =
+  '/assets/aistudio/Gears_representing_reliable_digi__d4652729_a45370aa.jpg';
+export const ILLUST_GROWTH_BLOCKS =
+  '/assets/aistudio/Website_sidebar_illustration_rep__ac54ba3b_1b2a47e5.jpg';
+export const ILLUST_PROCESS_DISCOVERY =
+  '/assets/aistudio/Magnifying_glass_over_workflow_d__6264ddf8_f4becb33.jpg';
+export const ILLUST_PROCESS_BLUEPRINT =
+  '/assets/aistudio/Architecture_blueprint_icon_illu__111a619a_3ca15260.jpg';
+export const ILLUST_PROCESS_BUILD =
+  '/assets/aistudio/Icon_of_code_brackets_and_0bbc3889_80ed76b2.jpg';
+export const ILLUST_PROCESS_LAUNCH =
+  '/assets/aistudio/Rocket_launch_and_shield_icon_35d15275_dd56df3e.jpg';
+export const ILLUST_WORKFLOW_PIPELINE =
+  '/assets/aistudio/Website_sidebar_illustration_rep__437627d9_9c41d815.jpg';
+export const ILLUST_DATA_STREAM =
+  '/assets/aistudio/Website_sidebar_illustration_rep__044591f9_0df4801a.jpg';
+export const ILLUST_AI_HUB =
+  '/assets/aistudio/Workflow_automation_website_side__83e3a7d6_f5ebe6c4.jpg';
+export const ILLUST_AI_CORE =
+  '/assets/aistudio/Website_sidebar_illustration_of___fe689c5b_05ceb500.jpg';
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brandName: 'OutLawZ',
   fullBrandName: 'OutLawZ Automation',
@@ -136,26 +158,122 @@ export const DEFAULT_MEDIA_ASSETS: Omit<MediaAsset, 'createdAt' | 'updatedAt'>[]
     uploadedBy: 'system',
   },
   {
-    id: 'studio-hero-workspace',
-    title: 'Engineering Studio Workstation',
-    filename: 'hero_outlawz_studio_1796946319169.jpg',
-    altText: 'Modern software and workflow automation workstation',
-    url: '/src/assets/images/hero_outlawz_studio_1796946319169.jpg',
+    id: 'illust-ai-core',
+    title: 'AI Core & Workflow Interface',
+    filename: 'Website_sidebar_illustration_of___fe689c5b_05ceb500.jpg',
+    altText: 'Metallic gold hexagonal AI core connected to workflow screens and system controls',
+    url: ILLUST_AI_CORE,
     mimeType: 'image/jpeg',
-    sizeBytes: 480000,
-    folder: 'Studio',
+    sizeBytes: 310000,
+    folder: 'Illustrations',
     source: 'brand',
     uploadedBy: 'system',
   },
   {
-    id: 'studio-team-architecture',
-    title: 'System Architecture Review',
-    filename: 'about_engineering_team_1796946319119.jpg',
-    altText: 'Engineers reviewing system architecture diagrams on display',
-    url: '/src/assets/images/about_engineering_team_1796946319119.jpg',
+    id: 'illust-reliable-gears',
+    title: 'Reliable Automation Gears',
+    filename: 'Gears_representing_reliable_digi__d4652729_a45370aa.jpg',
+    altText: 'Interlocking metallic gold gears channeling glowing automation streams on dark obsidian',
+    url: ILLUST_RELIABLE_GEARS,
     mimeType: 'image/jpeg',
-    sizeBytes: 420000,
-    folder: 'Studio',
+    sizeBytes: 340000,
+    folder: 'Illustrations',
+    source: 'brand',
+    uploadedBy: 'system',
+  },
+  {
+    id: 'illust-growth-blocks',
+    title: 'Scalable Growth Blocks',
+    filename: 'Website_sidebar_illustration_rep__ac54ba3b_1b2a47e5.jpg',
+    altText: 'Rising isometric gold glass pillars connected by circuit pathways',
+    url: ILLUST_GROWTH_BLOCKS,
+    mimeType: 'image/jpeg',
+    sizeBytes: 290000,
+    folder: 'Illustrations',
+    source: 'brand',
+    uploadedBy: 'system',
+  },
+  {
+    id: 'illust-workflow-pipeline',
+    title: 'Workflow Automation Pipeline',
+    filename: 'Website_sidebar_illustration_rep__437627d9_9c41d815.jpg',
+    altText: 'Isometric digital workflow pipeline moving through modular automation nodes',
+    url: ILLUST_WORKFLOW_PIPELINE,
+    mimeType: 'image/jpeg',
+    sizeBytes: 320000,
+    folder: 'Illustrations',
+    source: 'brand',
+    uploadedBy: 'system',
+  },
+  {
+    id: 'illust-data-stream',
+    title: 'Vertical Data Reconciliation Pipeline',
+    filename: 'Website_sidebar_illustration_rep__044591f9_0df4801a.jpg',
+    altText: 'Vertical golden data stream flowing through analytics and matching modules',
+    url: ILLUST_DATA_STREAM,
+    mimeType: 'image/jpeg',
+    sizeBytes: 330000,
+    folder: 'Illustrations',
+    source: 'brand',
+    uploadedBy: 'system',
+  },
+  {
+    id: 'illust-ai-hub',
+    title: 'Connected AI Operations Hub',
+    filename: 'Workflow_automation_website_side__83e3a7d6_f5ebe6c4.jpg',
+    altText: 'Isometric dashboard windows linked through a central golden neural hub',
+    url: ILLUST_AI_HUB,
+    mimeType: 'image/jpeg',
+    sizeBytes: 335000,
+    folder: 'Illustrations',
+    source: 'brand',
+    uploadedBy: 'system',
+  },
+  {
+    id: 'icon-process-discovery',
+    title: 'Process 01 — Discovery & Audit',
+    filename: 'Magnifying_glass_over_workflow_d__6264ddf8_f4becb33.jpg',
+    altText: 'Golden magnifying glass inspecting a structured business workflow diagram',
+    url: ILLUST_PROCESS_DISCOVERY,
+    mimeType: 'image/jpeg',
+    sizeBytes: 240000,
+    folder: 'Process Icons',
+    source: 'brand',
+    uploadedBy: 'system',
+  },
+  {
+    id: 'icon-process-blueprint',
+    title: 'Process 02 — Architecture Blueprint',
+    filename: 'Architecture_blueprint_icon_illu__111a619a_3ca15260.jpg',
+    altText: 'Isometric golden wireframe system architecture blueprint',
+    url: ILLUST_PROCESS_BLUEPRINT,
+    mimeType: 'image/jpeg',
+    sizeBytes: 260000,
+    folder: 'Process Icons',
+    source: 'brand',
+    uploadedBy: 'system',
+  },
+  {
+    id: 'icon-process-build',
+    title: 'Process 03 — Iterative Build',
+    filename: 'Icon_of_code_brackets_and_0bbc3889_80ed76b2.jpg',
+    altText: 'Golden code brackets inside iterative development cycle arrows',
+    url: ILLUST_PROCESS_BUILD,
+    mimeType: 'image/jpeg',
+    sizeBytes: 250000,
+    folder: 'Process Icons',
+    source: 'brand',
+    uploadedBy: 'system',
+  },
+  {
+    id: 'icon-process-launch',
+    title: 'Process 04 — Launch & Shield',
+    filename: 'Rocket_launch_and_shield_icon_35d15275_dd56df3e.jpg',
+    altText: 'Golden rocket launching inside a protective shield emblem',
+    url: ILLUST_PROCESS_LAUNCH,
+    mimeType: 'image/jpeg',
+    sizeBytes: 230000,
+    folder: 'Process Icons',
     source: 'brand',
     uploadedBy: 'system',
   },
@@ -174,7 +292,7 @@ export const DEFAULT_PROJECTS: Omit<ProjectRecord, 'createdAt' | 'updatedAt'>[] 
     description:
       'Replaced manual spreadsheet routing with an automated dispatch web portal and API pipeline that assigns carriers and dispatches live WhatsApp updates.',
     customDescription: '',
-    imageUrl: '/src/assets/images/portfolio_logistics_automation_1796946319303.jpg',
+    imageUrl: ILLUST_WORKFLOW_PIPELINE,
     category: 'Workflow Automation',
     language: 'TypeScript',
     stars: 0,
@@ -205,7 +323,7 @@ export const DEFAULT_PROJECTS: Omit<ProjectRecord, 'createdAt' | 'updatedAt'>[] 
     description:
       'AI classification and draft-preparation pipeline reading incoming client emails and PDFs, scoring urgency, and routing tickets to specialists.',
     customDescription: '',
-    imageUrl: '/src/assets/images/portfolio_ai_support_triage_1796946321006.jpg',
+    imageUrl: ILLUST_AI_HUB,
     category: 'AI Integration',
     language: 'Python',
     stars: 0,
@@ -236,7 +354,7 @@ export const DEFAULT_PROJECTS: Omit<ProjectRecord, 'createdAt' | 'updatedAt'>[] 
     description:
       'Lightweight mobile-first wholesale catalog and two-tap reorder portal synchronized directly with warehouse inventory and contract pricing.',
     customDescription: '',
-    imageUrl: '/src/assets/images/portfolio_commerce_web_platform_1796946320521.jpg',
+    imageUrl: ILLUST_GROWTH_BLOCKS,
     category: 'Web Development',
     language: 'TypeScript',
     stars: 0,
@@ -267,7 +385,7 @@ export const DEFAULT_PROJECTS: Omit<ProjectRecord, 'createdAt' | 'updatedAt'>[] 
     description:
       'Automated Python extraction and Google Apps Script reconciliation hub matching supplier PDF invoices against purchase orders and settlements.',
     customDescription: '',
-    imageUrl: '/src/assets/images/portfolio_finance_reconciliation_1796946320981.jpg',
+    imageUrl: ILLUST_DATA_STREAM,
     category: 'Python Automation',
     language: 'Python',
     stars: 0,
@@ -327,8 +445,8 @@ export const DEFAULT_CMS_PAGES: PageSeed[] = [
           primaryCtaHref: '/services',
           secondaryCtaLabel: 'Discuss Your Project',
           secondaryCtaHref: '/contact',
-          imageUrl: '/src/assets/images/hero_outlawz_studio_1796946319169.jpg',
-          imageAlt: 'OutLawZ Automation engineering workspace displaying workflow systems',
+          imageUrl: ILLUST_AI_CORE,
+          imageAlt: 'Metallic gold hexagonal AI core connected to live workflow automation windows',
         },
       },
       {
@@ -362,8 +480,8 @@ export const DEFAULT_CMS_PAGES: PageSeed[] = [
           body: 'OutLawZ Automation partners with ambitious companies to replace fragmented spreadsheets and manual handoffs with fast web applications, Python and Apps Script automation, and grounded AI systems. Every build is mobile-first, cleanly documented, and managed through a structured architecture.',
           ctaLabel: 'Read Our Story',
           ctaHref: '/about',
-          imageUrl: '/src/assets/images/about_engineering_team_1796946319119.jpg',
-          imageAlt: 'OutLawZ Automation engineers reviewing architecture diagrams',
+          imageUrl: ILLUST_RELIABLE_GEARS,
+          imageAlt: 'Interlocking metallic gold gears representing reliable digital workflow automation',
         },
       },
       {
@@ -453,6 +571,7 @@ export const DEFAULT_CMS_PAGES: PageSeed[] = [
               summary: 'Map current tools, manual bottlenecks, and ROI priorities in a focused scoping session.',
               clientInput: '45-minute walkthrough of current workflows',
               deliverable: 'Clear scope document & milestone plan',
+              imageUrl: ILLUST_PROCESS_DISCOVERY,
             },
             {
               number: '02',
@@ -461,6 +580,7 @@ export const DEFAULT_CMS_PAGES: PageSeed[] = [
               summary: 'Design UI wireframes, data schemas, and integration safeguards before writing production code.',
               clientInput: 'Feedback on UI & business rules',
               deliverable: 'Approved interface & system blueprint',
+              imageUrl: ILLUST_PROCESS_BLUEPRINT,
             },
             {
               number: '03',
@@ -469,6 +589,7 @@ export const DEFAULT_CMS_PAGES: PageSeed[] = [
               summary: 'Deliver testable weekly increments on staging so your team validates real workflows early.',
               clientInput: 'Weekly 15-minute staging review',
               deliverable: 'Tested web platform & automation pipelines',
+              imageUrl: ILLUST_PROCESS_BUILD,
             },
             {
               number: '04',
@@ -477,6 +598,7 @@ export const DEFAULT_CMS_PAGES: PageSeed[] = [
               summary: 'Deploy cleanly with concise team playbooks and ongoing maintenance support.',
               clientInput: 'Team onboarding walkthrough',
               deliverable: 'Live system, docs & support access',
+              imageUrl: ILLUST_PROCESS_LAUNCH,
             },
           ],
         },
@@ -528,8 +650,8 @@ export const DEFAULT_CMS_PAGES: PageSeed[] = [
           body: 'OutLawZ Automation is an information technology company dedicated to turning complex, repetitive business operations into reliable digital workflows. Founded around practical engineering principles—Innovate, Automate, Grow—we build custom web systems, Python automation scripts, Google Workspace pipelines, and applied AI tools that teams can actually maintain.',
           ctaLabel: 'Explore Services',
           ctaHref: '/services',
-          imageUrl: '/src/assets/images/about_engineering_team_1796946319119.jpg',
-          imageAlt: 'OutLawZ engineering collaboration',
+          imageUrl: ILLUST_RELIABLE_GEARS,
+          imageAlt: 'Interlocking metallic gold gears symbolizing dependable digital automation',
         },
       },
       {
@@ -727,6 +849,7 @@ export const DEFAULT_CMS_PAGES: PageSeed[] = [
               summary: 'Map current tools, manual bottlenecks, and ROI priorities in a focused scoping session.',
               clientInput: '45-minute walkthrough of current workflows',
               deliverable: 'Clear scope document & milestone plan',
+              imageUrl: ILLUST_PROCESS_DISCOVERY,
             },
             {
               number: '02',
@@ -735,6 +858,7 @@ export const DEFAULT_CMS_PAGES: PageSeed[] = [
               summary: 'Design UI wireframes, data schemas, and integration safeguards before writing production code.',
               clientInput: 'Feedback on UI & business rules',
               deliverable: 'Approved interface & system blueprint',
+              imageUrl: ILLUST_PROCESS_BLUEPRINT,
             },
             {
               number: '03',
@@ -743,6 +867,7 @@ export const DEFAULT_CMS_PAGES: PageSeed[] = [
               summary: 'Deliver testable weekly increments on staging so your team validates real workflows early.',
               clientInput: 'Weekly 15-minute staging review',
               deliverable: 'Tested web platform & automation pipelines',
+              imageUrl: ILLUST_PROCESS_BUILD,
             },
             {
               number: '04',
@@ -751,6 +876,7 @@ export const DEFAULT_CMS_PAGES: PageSeed[] = [
               summary: 'Deploy cleanly with concise team playbooks and ongoing maintenance support.',
               clientInput: 'Team onboarding walkthrough',
               deliverable: 'Live system, docs & support access',
+              imageUrl: ILLUST_PROCESS_LAUNCH,
             },
           ],
         },

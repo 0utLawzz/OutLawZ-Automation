@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Menu, MessageSquare, Volume2, VolumeX, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { getSoundPreference, playUiFeedback, setSoundPreference } from '../../lib/sound';
 import type { GlobalBlock, NavItem, SiteSettings } from '../../types/cms';
+import { OUTLAWZ_EASE, RevealSection, ScrollProgressBar } from '../MotionPrimitives';
 
 interface PublicLayoutProps {
   settings: SiteSettings;
@@ -61,6 +63,7 @@ export function PublicLayout({
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0B0A0B] text-[#F3F0EA]">
+      <ScrollProgressBar />
       {/* Top Bar Contract: Brand — Nav Links — Single Primary Action */}
       <header className="sticky top-0 z-40 border-b border-[#D4A857]/15 bg-[#0B0A0B]/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
@@ -69,9 +72,11 @@ export function PublicLayout({
             onClick={() => playUiFeedback('click')}
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A857]"
           >
-            <img
+            <motion.img
               src={settings.logoUrl}
               alt={settings.fullBrandName}
+              whileHover={{ scale: 1.07, rotate: 2 }}
+              transition={{ duration: 0.2, ease: OUTLAWZ_EASE }}
               className="h-9 w-9 shrink-0 object-contain"
               referrerPolicy="no-referrer"
             />
@@ -83,12 +88,43 @@ export function PublicLayout({
           <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-6">
             {headerLinks.map((item) => {
               const active = location.pathname === item.href;
-              return renderNavLink(
-                item,
-                `text-sm font-medium underline-offset-4 transition-colors duration-150 whitespace-nowrap shrink-0 ${
-                  active ? 'text-[#D4A857] underline' : 'text-[#C8C0B4] hover:text-[#F3F0EA] hover:underline'
-                }`,
-                () => playUiFeedback('tab'),
+              const isExternal = item.href.startsWith('http://') || item.href.startsWith('https://');
+              const linkClass = `relative py-1.5 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                active ? 'text-[#D4A857]' : 'text-[#C8C0B4] hover:text-[#F3F0EA]'
+              }`;
+              const underline = active ? (
+                <motion.span
+                  layoutId="nav-active-underline"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#D4A857]"
+                />
+              ) : null;
+
+              if (isExternal || item.openInNewTab) {
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => playUiFeedback('tab')}
+                    className={linkClass}
+                  >
+                    {item.label}
+                    {underline}
+                  </a>
+                );
+              }
+              return (
+                <Link
+                  key={item.id}
+                  to={item.href}
+                  onClick={() => playUiFeedback('tab')}
+                  className={linkClass}
+                >
+                  {item.label}
+                  {underline}
+                </Link>
               );
             })}
           </nav>
@@ -114,34 +150,40 @@ export function PublicLayout({
           </div>
         </div>
 
-        {mobileOpen && (
-          <nav
-            aria-label="Mobile Navigation"
-            className="border-t border-[#D4A857]/15 bg-[#110F11] px-4 py-4 md:hidden"
-          >
-            <div className="flex flex-col gap-1">
-              {headerLinks.map((item) =>
-                renderNavLink(
-                  item,
-                  'flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#E5DFD3] hover:bg-[#1C181B] hover:text-[#D4A857]',
-                  () => {
-                    playUiFeedback('tab');
-                    setMobileOpen(false);
-                  },
-                ),
-              )}
-              <div className="pt-3">
-                <Link
-                  to="/contact"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#D4A857] px-4 py-2.5 text-sm font-semibold text-[#0B0A0B]"
-                >
-                  Discuss Your Project
-                </Link>
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.nav
+              aria-label="Mobile Navigation"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: OUTLAWZ_EASE }}
+              className="border-t border-[#D4A857]/15 bg-[#110F11] px-4 py-4 md:hidden"
+            >
+              <div className="flex flex-col gap-1">
+                {headerLinks.map((item) =>
+                  renderNavLink(
+                    item,
+                    'flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#E5DFD3] hover:bg-[#1C181B] hover:text-[#D4A857]',
+                    () => {
+                      playUiFeedback('tab');
+                      setMobileOpen(false);
+                    },
+                  ),
+                )}
+                <div className="pt-3">
+                  <Link
+                    to="/contact"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#D4A857] px-4 py-2.5 text-sm font-semibold text-[#0B0A0B]"
+                  >
+                    Discuss Your Project
+                  </Link>
+                </div>
               </div>
-            </div>
-          </nav>
-        )}
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
       <main className="flex-1">{children}</main>
@@ -149,7 +191,7 @@ export function PublicLayout({
       {/* Reusable Global CTA Block */}
       {!hideGlobalCta && ctaBlock && (
         <section className="border-t border-[#D4A857]/20 bg-[#230B10] py-14">
-          <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+          <RevealSection className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
             <div className="max-w-2xl">
               <h2 className="font-display text-2xl font-bold tracking-tight text-[#F3F0EA] text-balance sm:text-3xl">
                 {ctaBlock.headline}
@@ -183,7 +225,7 @@ export function PublicLayout({
                 </a>
               )}
             </div>
-          </div>
+          </RevealSection>
         </section>
       )}
 

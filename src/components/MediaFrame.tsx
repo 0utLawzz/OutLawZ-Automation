@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Layers } from 'lucide-react';
 
 interface MediaFrameProps {
@@ -7,6 +7,8 @@ interface MediaFrameProps {
   aspectClass?: string;
   priority?: boolean;
   className?: string;
+  objectFit?: 'cover' | 'contain';
+  hoverZoom?: boolean;
 }
 
 export function MediaFrame({
@@ -15,12 +17,20 @@ export function MediaFrame({
   aspectClass = 'aspect-[4/3]',
   priority = false,
   className = '',
+  objectFit = 'cover',
+  hoverZoom = false,
 }: MediaFrameProps) {
   const [hasError, setHasError] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+    setLoaded(false);
+  }, [src]);
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#141214] border border-[#D4A857]/20 ${aspectClass} ${className}`}
+      className={`group relative overflow-hidden bg-[#0E0D0E] border border-[#D4A857]/20 ${aspectClass} ${className}`}
     >
       {!hasError ? (
         <img
@@ -29,8 +39,13 @@ export function MediaFrame({
           loading={priority ? 'eager' : 'lazy'}
           decoding={priority ? 'sync' : 'async'}
           referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(true)}
           onError={() => setHasError(true)}
-          className="h-full w-full object-cover transition-transform duration-500 ease-out"
+          className={`h-full w-full ${
+            objectFit === 'contain' ? 'object-contain p-2' : 'object-cover'
+          } transition-all duration-500 ease-out ${
+            loaded || priority ? 'opacity-100' : 'opacity-0'
+          } ${hoverZoom ? 'group-hover:scale-[1.045]' : ''}`}
         />
       ) : (
         <div

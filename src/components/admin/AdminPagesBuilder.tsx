@@ -52,8 +52,8 @@ const BLOCK_TYPES: Array<{ type: BlockType; label: string; defaultContent: Recor
       primaryCtaHref: '/services',
       secondaryCtaLabel: 'Discuss Your Project',
       secondaryCtaHref: '/contact',
-      imageUrl: '/src/assets/images/hero_outlawz_studio_1796946319169.jpg',
-      imageAlt: 'OutLawZ workspace',
+      imageUrl: '/assets/aistudio/Website_sidebar_illustration_of___fe689c5b_05ceb500.jpg',
+      imageAlt: 'OutLawZ AI core & workflow interface',
     },
   },
   {
@@ -65,8 +65,8 @@ const BLOCK_TYPES: Array<{ type: BlockType; label: string; defaultContent: Recor
       body: 'Describe the capability, system architecture, or business outcome here.',
       ctaLabel: 'Learn More',
       ctaHref: '/contact',
-      imageUrl: '/src/assets/images/about_engineering_team_1796946319119.jpg',
-      imageAlt: 'Engineering overview',
+      imageUrl: '/assets/aistudio/Gears_representing_reliable_digi__d4652729_a45370aa.jpg',
+      imageAlt: 'Reliable digital automation gears',
     },
   },
   {

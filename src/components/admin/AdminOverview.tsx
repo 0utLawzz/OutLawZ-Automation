@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Activity, Database, FolderKanban, GitBranch, Inbox, Layers, RefreshCw } from 'lucide-react';
-import { seedDefaultCmsContent } from '../../services/cmsService';
+import { Activity, Database, FolderKanban, GitBranch, Image as ImageIcon, Inbox, Layers, RefreshCw } from 'lucide-react';
+import { refreshDefaultArtwork, seedDefaultCmsContent } from '../../services/cmsService';
 import type { ActivityLog, CmsPage, InquiryRecord, ProjectRecord } from '../../types/cms';
 
 interface AdminOverviewProps {
@@ -34,6 +34,8 @@ export function AdminOverview({
   onNavigateTab,
 }: AdminOverviewProps) {
   const [seeding, setSeeding] = useState(false);
+  const [refreshingArt, setRefreshingArt] = useState(false);
+  const [artMessage, setArtMessage] = useState<string | null>(null);
 
   const publishedProjects = projects.filter((p) => p.published).length;
   const draftPages = pages.filter((p) => p.status === 'draft').length;
@@ -49,6 +51,20 @@ export function AdminOverview({
       await onRefreshAll();
     } finally {
       setSeeding(false);
+    }
+  };
+
+  const handleRefreshArtwork = async () => {
+    setRefreshingArt(true);
+    setArtMessage(null);
+    try {
+      const res = await refreshDefaultArtwork(adminUid, adminEmail);
+      setArtMessage(`Updated ${res.updatedItems} media, project, and page records with the new brand artwork.`);
+      await onRefreshAll();
+    } catch {
+      setArtMessage('Could not apply brand artwork. Please verify your admin permissions and try again.');
+    } finally {
+      setRefreshingArt(false);
     }
   };
 
@@ -208,6 +224,17 @@ export function AdminOverview({
           <FolderKanban className="h-4 w-4 text-[#D4A857]" aria-hidden="true" />
           <span>Sync GitHub Repositories</span>
         </button>
+        {cmsSeeded && (
+          <button
+            type="button"
+            onClick={handleRefreshArtwork}
+            disabled={refreshingArt}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4A857]/40 bg-[#1B1610] px-4 py-2 text-xs font-medium text-[#E8CFA0] hover:border-[#D4A857] hover:text-[#F3F0EA] disabled:opacity-60"
+          >
+            <ImageIcon className="h-3.5 w-3.5 text-[#D4A857]" aria-hidden="true" />
+            <span>{refreshingArt ? 'Applying Artwork...' : 'Apply New Brand Artwork'}</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={onRefreshAll}
@@ -217,6 +244,12 @@ export function AdminOverview({
           <span>Refresh Data</span>
         </button>
       </div>
+
+      {artMessage && (
+        <p className="rounded-lg border border-[#D4A857]/30 bg-[#1B1610] px-4 py-2.5 text-xs text-[#E8CFA0]">
+          {artMessage}
+        </p>
+      )}
 
       {/* Recent Activity Audit Log */}
       <div className="rounded-xl border border-white/10 bg-[#141214] p-6">

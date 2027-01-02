@@ -142,7 +142,9 @@ export function AdminGithubProjects({
         liveUrl: existing?.liveUrl || repo.homepage,
         description: repo.description,
         customDescription: existing?.customDescription || '',
-        imageUrl: existing?.imageUrl || '/src/assets/images/portfolio_logistics_automation_1796946319303.jpg',
+        imageUrl:
+          existing?.imageUrl ||
+          '/assets/aistudio/Website_sidebar_illustration_rep__437627d9_9c41d815.jpg',
         category: existing?.category || 'Workflow Automation',
         language: repo.language,
         stars: repo.stars,
@@ -207,7 +209,7 @@ export function AdminGithubProjects({
       liveUrl: '',
       description: '',
       customDescription: '',
-      imageUrl: '/src/assets/images/portfolio_commerce_web_platform_1796946320521.jpg',
+      imageUrl: '/assets/aistudio/Website_sidebar_illustration_rep__ac54ba3b_1b2a47e5.jpg',
       category: 'Web Development',
       language: 'TypeScript',
       stars: 0,
