@@ -104,6 +104,7 @@ export async function getGithubStatus(_req: Request, res: Response) {
   res.json({
     username: DEFAULT_GITHUB_USERNAME,
     configured: Boolean(token),
+    runtimeTokenMutable: process.env.VERCEL !== '1',
     source,
     maskedToken: maskToken(token),
     connectedUser,
@@ -115,6 +116,10 @@ export async function getGithubStatus(_req: Request, res: Response) {
 }
 
 export async function setGithubToken(req: Request, res: Response) {
+  if (process.env.VERCEL === '1') {
+    res.status(409).json({ error: 'On Vercel, manage GITHUB_TOKEN in encrypted project environment settings.' });
+    return;
+  }
   const rawToken = typeof req.body?.token === 'string' ? req.body.token.trim() : '';
   if (!rawToken || rawToken.length < 10 || rawToken.length > 300) {
     res.status(400).json({ error: 'Please provide a valid GitHub Personal Access Token.' });
@@ -150,6 +155,10 @@ export async function setGithubToken(req: Request, res: Response) {
 }
 
 export async function revokeGithubToken(_req: Request, res: Response) {
+  if (process.env.VERCEL === '1') {
+    res.status(409).json({ error: 'On Vercel, manage GITHUB_TOKEN in encrypted project environment settings.' });
+    return;
+  }
   runtimeGithubToken = null;
   runtimeTokenRevoked = true;
   res.json({
@@ -160,6 +169,10 @@ export async function revokeGithubToken(_req: Request, res: Response) {
 }
 
 export async function restoreEnvGithubToken(_req: Request, res: Response) {
+  if (process.env.VERCEL === '1') {
+    res.status(409).json({ error: 'On Vercel, manage GITHUB_TOKEN in encrypted project environment settings.' });
+    return;
+  }
   runtimeGithubToken = null;
   runtimeTokenRevoked = false;
   const { token, source } = getActiveToken();
@@ -274,12 +287,17 @@ export async function handleGithubWebhook(req: Request, res: Response) {
   const secret = process.env.GITHUB_WEBHOOK_SECRET?.trim();
   const signature = req.headers['x-hub-signature-256'];
 
-  if (secret) {
+  if (!secret) {
+    res.status(503).json({ error: 'Webhook is not configured.' });
+    return;
+  }
+  {
     if (typeof signature !== 'string') {
       res.status(401).json({ error: 'Missing webhook signature.' });
       return;
     }
-    const rawBody = JSON.stringify(req.body || {});
+    const rawBody = (req as Request & { rawBody?: Buffer }).rawBody;
+    if (!rawBody) { res.status(400).json({ error: 'Missing raw webhook body.' }); return; }
     const expected = `sha256=${crypto.createHmac('sha256', secret).update(rawBody).digest('hex')}`;
     const sigBuf = Buffer.from(signature);
     const expBuf = Buffer.from(expected);

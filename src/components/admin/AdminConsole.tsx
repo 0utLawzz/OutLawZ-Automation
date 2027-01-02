@@ -214,7 +214,7 @@ export function AdminConsole() {
               type="button"
               onClick={() => {
                 setAuthError('');
-                void signInWithGoogle();
+                void signInWithGoogle().catch((error) => setAuthError(error instanceof Error ? error.message : 'Sign-in failed.'));
               }}
               className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#D4A857] px-5 py-2.5 text-sm font-semibold text-[#0B0A0B] hover:bg-[#E4BC70]"
             >

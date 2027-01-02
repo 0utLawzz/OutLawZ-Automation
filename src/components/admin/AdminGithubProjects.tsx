@@ -186,13 +186,15 @@ export function AdminGithubProjects({
   };
 
   const handleRevokeToken = async () => {
-    await authFetch('/api/admin/github/token', { method: 'DELETE' });
+    const response = await authFetch('/api/admin/github/token', { method: 'DELETE' });
+    if (!response.ok) { setErrorMsg((await response.json()).error || 'Unable to revoke token.'); return; }
     setStatusMsg('Runtime GitHub token revoked.');
     await onRefresh();
   };
 
   const handleRestoreEnvToken = async () => {
-    await authFetch('/api/admin/github/token/restore', { method: 'POST' });
+    const response = await authFetch('/api/admin/github/token/restore', { method: 'POST' });
+    if (!response.ok) { setErrorMsg((await response.json()).error || 'Unable to restore token.'); return; }
     setStatusMsg('Restored server environment secret configuration.');
     await onRefresh();
   };

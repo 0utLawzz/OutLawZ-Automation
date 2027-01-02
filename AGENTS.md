@@ -1,0 +1,2 @@
+# OutLawZ Automation contributor handoff
+Read README.md, INSTALL.md and docs/PROJECT_MEMORY.md first. Preserve original branding and public layout, exact Firebase project/database, client records and administrator authorization. Never commit credentials or private uploads. Work on a branch; verify npm ci, lint, test, build and preview routes before release. No real email, CRM submissions, OAuth grants, data deletion or production promotion without explicit authorization. Update project memory with verified changes, test results and remaining blockers.

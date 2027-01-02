@@ -1,7 +1,7 @@
 # OutLawZ Automation — Website, CMS, GitHub Integration & Client CRM
 
-**Brand Tagline:** INNOVATE. AUTOMATE. GROW.  
-**Brand Motto:** BE THE NAME.  
+**Brand Tagline:** INNOVATE. AUTOMATE. GROW.
+**Brand Motto:** BE THE NAME.
 **Primary Contact:** `net2outlawzz@gmail.com` · WhatsApp `+92 332 5195959` · GitHub `@0utLawzz`
 
 ---
@@ -89,13 +89,13 @@ Configure these in AI Studio Secrets or a local `.env` file (never commit secret
 - `GET /sitemap.xml` — Dynamic XML sitemap for core public routes.
 - `POST /api/uploads/inquiry` — Multipart attachment upload (`PDF`, `PNG`, `JPG`, `WEBP`, `GIF`, `TXT`, max 5 MB).
 - `POST /api/inquiries/notify` — Honeypot + input validation + optional SMTP alert.
-- `POST /api/github/webhook` — GitHub webhook receiver (HMAC-SHA256 verified when `GITHUB_WEBHOOK_SECRET` is set).
+- `POST /api/github/webhook` — GitHub webhook receiver (HMAC-SHA256 verified requires `GITHUB_WEBHOOK_SECRET`).
 
 ### Protected Admin Endpoints (`Authorization: Bearer <Firebase ID Token>`)
 - `GET /api/admin/me` — Validates admin session.
 - `GET /api/admin/github/status` — Returns masked token status, rate limits, webhook state, and recent error logs.
 - `GET /api/admin/github/repos?username=0utLawzz` — Fetches public repositories + latest commit metadata.
-- `POST /api/admin/github/token` — Verifies and activates a server-side runtime GitHub token.
+- `POST /api/admin/github/token` — Verifies and activates a local-only runtime GitHub token.
 - `DELETE /api/admin/github/token` — Revokes the active runtime token.
 - `POST /api/admin/github/token/restore` — Restores `process.env.GITHUB_TOKEN`.
 - `POST /api/admin/integrations/test` — SSRF-safe server-side REST endpoint test runner.
@@ -122,4 +122,8 @@ npm run start
 ### Backup & Recovery
 - **Database:** Enable automated daily Firestore backups in the Firebase / Google Cloud Console for database `ai-studio-outlawzautomatio-32f62b33-5393-45ac-a011-46f0302fce2a`.
 - **CRM Export:** Administrators can export filtered inquiries anytime via **Client CRM → Export CSV**.
-- **Media:** Back up `/public/uploads/` alongside Firestore exports before migrating servers.
+- **Media:** Back up local `data/uploads/` or the hosted private Firebase Storage bucket alongside Firestore exports before migrating servers.
+
+## Deployment repair (January 2027)
+
+See [INSTALL.md](INSTALL.md) and [project memory](docs/PROJECT_MEMORY.md). The Vercel deployment uses Vite plus a shared Express serverless adapter. The previous homepage-only deployment returned 404 on /admin and /api/health. Hosted uploads require persistent Firebase Storage credentials; public visitors cannot retrieve private inquiry attachments. Hosted GitHub token management uses encrypted project environment settings. Run npm ci, npm run lint, npm test and npm run build.

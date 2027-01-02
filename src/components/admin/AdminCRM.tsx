@@ -313,15 +313,29 @@ export function AdminCRM({
                       </a>
                     )}
                     {detailForm.attachmentUrl && (
-                      <a
-                        href={detailForm.attachmentUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
                         className="inline-flex items-center gap-1 text-[#D4A857] hover:underline"
+                        onClick={async () => {
+                          try {
+                            const match = detailForm.attachmentUrl.match(/^\/(?:uploads|api\/admin\/inquiries\/file)\/(inquiry_[0-9a-f-]{36}\.(?:jpg|png|webp|gif|pdf|txt))$/i);
+                            if (!match) throw new Error('Attachment reference is not valid.');
+                            const response = await authFetch('/api/admin/inquiries/file/' + encodeURIComponent(match[1]));
+                            if (!response.ok) throw new Error('Unable to download the attachment.');
+                            const url = URL.createObjectURL(await response.blob());
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = detailForm.attachmentName || match[1];
+                            link.click();
+                            setTimeout(() => URL.revokeObjectURL(url), 3000);
+                          } catch (error) {
+                            setSavingMsg(error instanceof Error ? error.message : 'Attachment unavailable.');
+                          }
+                        }}
                       >
                         <span>Attachment: {detailForm.attachmentName || 'Download'}</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
+                        <Download className="h-3 w-3" />
+                      </button>
                     )}
                   </div>
                 </div>
